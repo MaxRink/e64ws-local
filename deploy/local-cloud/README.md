@@ -74,7 +74,7 @@ volume at the 18 image.
 ### PostgreSQL: 18.7 now, 19.0 not yet
 
 `18.7` is the newest 18.x release — Docker Hub last published
-`postgres:18.7-alpine` on 2026-11-21. There *is* a newer major:
+`postgres:18.7-alpine` on 2026-12-17. There *is* a newer major:
 `postgres:19.0-alpine` was published 2026-11-23, two days before these pins were
 resolved. It is deliberately not adopted, and the reasons are the ones this
 directory's own facts produce:
@@ -512,7 +512,7 @@ restored: 2 rows`, `migration verified: 2 rows on 18.x`, and both rows still
 readable afterwards with `PG_VERSION` 18.
 
 The 18.7 step now resolves through
-`postgres:18.7-alpine@sha256:0115267a…` instead of the tag alone. The version and
+`postgres:18.7-alpine@sha256:8b91ad9f…` instead of the tag alone. The version and
 the image content are the same 18.7 those transcripts came from — pinning added
 a digest, it did not change the server — so the block above is unchanged and
 still applies. Re-running it after any digest bump is the cheap way to keep this

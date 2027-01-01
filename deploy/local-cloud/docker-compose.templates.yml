@@ -59,7 +59,7 @@ services:
   # see "Upgrading from 16" in README.md before switching versions on a volume
   # that already has data.
   #
-  # 18.7 is the newest 18.x (Docker Hub last published it 2026-11-21).
+  # 18.7 is the newest 18.x (Docker Hub last published it 2026-12-17).
   # PostgreSQL 19.0 exists - published 2026-11-23 - and is deliberately NOT
   # adopted here: `db` is an unused template, 19.0 has no point release yet,
   # and 19 moves PGDATA to /var/lib/postgresql/19/docker, so the mount keeps

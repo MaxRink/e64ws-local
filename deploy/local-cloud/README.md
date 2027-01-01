@@ -17,7 +17,7 @@ device path being complete.
 
 | Service | Image | Role | Network |
 |---|---|---|---|
-| `api` | built from `deploy/local-cloud/Dockerfile` (**real service**), base `python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd` | the ten device-service routes, `/admin/v1/*`, `/healthz` | `internal` only |
+| `api` | built from `deploy/local-cloud/Dockerfile` (**real service**), base `python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b` | the ten device-service routes, `/admin/v1/*`, `/healthz` | `internal` only |
 | `proxy` | `caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` | default edge: `Caddyfile.offline`, ports 8088 (http) + 8443 (`tls internal`), no certificate files | `edge` + `internal` |
 | `proxy-device` | `caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` | profile `device-tls`: the mTLS edge for the compiled hostname, ports 443/80; needs `certs/` + `pki/` | `edge-device` + `internal` |
 | `db` | `postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5` | in **`docker-compose.templates.yml`**, profile `postgres`: the design's target, **unused** — the service serves from SQLite | `internal` |
@@ -554,7 +554,7 @@ re-uploaded image cannot change what this stack runs.
 
 | Reference | Tag published | Index digest (resolved 2027-01-01) |
 |---|---|---|
-| `python:3.15-alpine` | 2026-11-12 | `sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd` |
+| `python:3.15-alpine` | 2026-12-17 | `sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b` |
 | `caddy:2.11.9-alpine` | 2026-11-13 | `sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` |
 | `postgres:18.7-alpine` | 2026-12-17 | `sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5` |
 
@@ -580,14 +580,14 @@ docker pull caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031f
 PYTHONPATH=. python3 -m unittest tools.local_cloud.tests.deploy_pins_test
 ```
 
-The three `docker pull`s were run on 2026-11-25 and all resolved; the postgres
-pull was re-run on 2027-01-01 after the digest bump. Each output names the
+The three `docker pull`s were run on 2026-11-25 and all resolved; the python
+and postgres pulls were re-run on 2027-01-01 after the digest bumps. Each output names the
 resolved digest verbatim:
 
 ```console
-$ docker pull python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
-Status: Downloaded newer image for python@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
-docker.io/library/python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+$ docker pull python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
+Status: Downloaded newer image for python@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
+docker.io/library/python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
 
 $ docker pull caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 Status: Image is up to date for caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0

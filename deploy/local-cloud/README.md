@@ -20,7 +20,7 @@ device path being complete.
 | `api` | built from `deploy/local-cloud/Dockerfile` (**real service**), base `python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd` | the ten device-service routes, `/admin/v1/*`, `/healthz` | `internal` only |
 | `proxy` | `caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` | default edge: `Caddyfile.offline`, ports 8088 (http) + 8443 (`tls internal`), no certificate files | `edge` + `internal` |
 | `proxy-device` | `caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` | profile `device-tls`: the mTLS edge for the compiled hostname, ports 443/80; needs `certs/` + `pki/` | `edge-device` + `internal` |
-| `db` | `postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71` | in **`docker-compose.templates.yml`**, profile `postgres`: the design's target, **unused** — the service serves from SQLite | `internal` |
+| `db` | `postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5` | in **`docker-compose.templates.yml`**, profile `postgres`: the design's target, **unused** — the service serves from SQLite | `internal` |
 | `admin` | `caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` | static owner console, loopback only | `admin` |
 
 There is no `objects` row because there is no `objects` service: the MinIO
@@ -552,11 +552,11 @@ Every image above carries a tag **and** an index digest. The tag is for the
 reader; the digest is what Docker actually resolves, so a retagged or
 re-uploaded image cannot change what this stack runs.
 
-| Reference | Tag published | Index digest (resolved 2026-11-25) |
+| Reference | Tag published | Index digest (resolved 2027-01-01) |
 |---|---|---|
 | `python:3.15-alpine` | 2026-11-12 | `sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd` |
 | `caddy:2.11.9-alpine` | 2026-11-13 | `sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` |
-| `postgres:18.7-alpine` | 2026-11-21 | `sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71` |
+| `postgres:18.7-alpine` | 2026-12-17 | `sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5` |
 
 Each digest was resolved twice by different tools — `docker buildx imagetools
 inspect <ref>` and `crane digest <ref>` — and the two agreed, which is what
@@ -580,8 +580,9 @@ docker pull caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031f
 PYTHONPATH=. python3 -m unittest tools.local_cloud.tests.deploy_pins_test
 ```
 
-Those three `docker pull`s were run on 2026-11-25 and all resolved — verbatim,
-each line naming the digest it resolved to:
+The three `docker pull`s were run on 2026-11-25 and all resolved; the postgres
+pull was re-run on 2027-01-01 after the digest bump. Each output names the
+resolved digest verbatim:
 
 ```console
 $ docker pull python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
@@ -592,9 +593,9 @@ $ docker pull caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d46109903
 Status: Image is up to date for caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 
-$ docker pull postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
-Status: Image is up to date for postgres@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
-docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+$ docker pull postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+Status: Image is up to date for postgres@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+docker.io/library/postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
 ```
 
 `deploy_pins_test.py` then fails if a later edit drops a digest, switches to

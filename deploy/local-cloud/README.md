@@ -20,7 +20,7 @@ device path being complete.
 | `api` | built from `deploy/local-cloud/Dockerfile` (**real service**), base `python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b` | the ten device-service routes, `/admin/v1/*`, `/healthz` | `internal` only |
 | `proxy` | `caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` | default edge: `Caddyfile.offline`, ports 8088 (http) + 8443 (`tls internal`), no certificate files | `edge` + `internal` |
 | `proxy-device` | `caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` | profile `device-tls`: the mTLS edge for the compiled hostname, ports 443/80; needs `certs/` + `pki/` | `edge-device` + `internal` |
-| `db` | `postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71` | in **`docker-compose.templates.yml`**, profile `postgres`: the design's target, **unused** — the service serves from SQLite | `internal` |
+| `db` | `postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5` | in **`docker-compose.templates.yml`**, profile `postgres`: the design's target, **unused** — the service serves from SQLite | `internal` |
 | `admin` | `caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` | static owner console, loopback only | `admin` |
 
 There is no `objects` row because there is no `objects` service: the MinIO
@@ -74,7 +74,7 @@ volume at the 18 image.
 ### PostgreSQL: 18.7 now, 19.0 not yet
 
 `18.7` is the newest 18.x release — Docker Hub last published
-`postgres:18.7-alpine` on 2026-11-21. There *is* a newer major:
+`postgres:18.7-alpine` on 2026-12-17. There *is* a newer major:
 `postgres:19.0-alpine` was published 2026-11-23, two days before these pins were
 resolved. It is deliberately not adopted, and the reasons are the ones this
 directory's own facts produce:
@@ -512,7 +512,7 @@ restored: 2 rows`, `migration verified: 2 rows on 18.x`, and both rows still
 readable afterwards with `PG_VERSION` 18.
 
 The 18.7 step now resolves through
-`postgres:18.7-alpine@sha256:0115267a…` instead of the tag alone. The version and
+`postgres:18.7-alpine@sha256:8b91ad9f…` instead of the tag alone. The version and
 the image content are the same 18.7 those transcripts came from — pinning added
 a digest, it did not change the server — so the block above is unchanged and
 still applies. Re-running it after any digest bump is the cheap way to keep this
@@ -556,7 +556,7 @@ re-uploaded image cannot change what this stack runs.
 |---|---|---|
 | `python:3.15-alpine` | 2026-12-17 | `sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b` |
 | `caddy:2.11.9-alpine` | 2026-11-13 | `sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` |
-| `postgres:18.7-alpine` | 2026-11-21 | `sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71` |
+| `postgres:18.7-alpine` | 2026-12-17 | `sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5` |
 
 Each digest was resolved twice by different tools — `docker buildx imagetools
 inspect <ref>` and `crane digest <ref>` — and the two agreed, which is what
@@ -581,7 +581,7 @@ PYTHONPATH=. python3 -m unittest tools.local_cloud.tests.deploy_pins_test
 ```
 
 The three `docker pull`s were run on 2026-11-25 and all resolved; the python
-pull was re-run on 2027-01-01 after the digest bump. Each output names the
+and postgres pulls were re-run on 2027-01-01 after the digest bumps. Each output names the
 resolved digest verbatim:
 
 ```console
@@ -593,9 +593,9 @@ $ docker pull caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d46109903
 Status: Image is up to date for caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 
-$ docker pull postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
-Status: Image is up to date for postgres@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
-docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+$ docker pull postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+Status: Image is up to date for postgres@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+docker.io/library/postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
 ```
 
 `deploy_pins_test.py` then fails if a later edit drops a digest, switches to

@@ -6,9 +6,9 @@ clients install, a local-cloud compose skeleton, reverse-engineering and
 reimplementation tooling, and the test suites that go with them.
 
 This is a **curated source snapshot**. It is not a mirror of the private research
-tree it was assembled from, it carries no history, and it deliberately excludes the
-vendor material that research was based on. Nothing here is endorsed, reviewed or
-supported by the vendor.
+tree it was assembled from, it does not carry that tree's history, and it
+deliberately excludes the vendor material that research was based on. Nothing here
+is endorsed, reviewed or supported by the vendor.
 
 ## What is here
 
@@ -45,11 +45,15 @@ read them cannot run here.
 
 ## Security posture
 
-- **No history.** The repository has a single commit. The private tree's history
+- **Contents-only history.** The repository starts from one snapshot commit
+  (`94cbdd1`) and carries no commits from the private research tree. Later commits
+  on `main` are maintenance only: the missing-publishable-files addition
+  (`e9a1bc4`), mirror regenerations (`9c2bf77`, `b4e1d4d`) and Dependabot bumps.
+  At snapshot commit `d48766a` that is 12 commits. The private tree's history
   carries credential material from its root commit onwards, so a bundle, mirror,
-  fork or force-push of history would republish it regardless of what any tip
-  looks like. A contents-only snapshot is the only safe transport, and that is what
-  this is.
+  fork or force-push of private history would republish it regardless of what any
+  tip looks like. A contents-only transport is the only safe one, and that is what
+  this repository uses.
 - **Selection, then independent verification.** Paths were selected by an
   allow-list, narrowed by a withhold-list, and then passed through a deny-list that
   fails on GitLab access tokens, private-key markers, crypt(3) password verifiers,
@@ -68,9 +72,12 @@ read them cannot run here.
 - **Vulnerabilities.** See [`SECURITY.md`](SECURITY.md): private reporting only, and
   vendor binaries and credential material are explicitly out of scope for
   contributions — a pull request that adds them is rejected.
-- **No licence.** None has been chosen yet, so default copyright applies: you can
-  read and fork on GitHub, but no other rights are granted. Nothing here grants any
-  right to vendor material, because none is included.
+- **No licence (maintainer decision, recorded 2027-01-02).** No `LICENSE` or
+  `COPYING` file is included and no licence has been chosen, so GitHub reports no
+  detected licence and default copyright applies: you can read and fork on GitHub,
+  but no other rights are granted. Nothing here grants any right to vendor
+  material, because none is included. If a licence is chosen later, this section
+  and a licence file must be updated together.
 
 ## Running what runs here
 
@@ -115,15 +122,28 @@ void its warranty or its support arrangements.
 
 ## Provenance
 
-The tree was produced from the private research repository at commit `06d38eb` by an
-allow-list exporter, which on that commit selects 452 files totalling 5,281,407
-bytes. Of those, 451 are verbatim copies of the tracked blob here; `SECURITY.md`
-is maintained here instead, because the version here is a superset of the
-research one. The remaining 48 tracked paths are not in the export: this README,
-and 47 files this repository published before the exporter existed and still
-carries — the reconstruction tooling under `tools/rebuild/`, `tools/ghidra/` and
-`tools/qml/`, and a handful of helpers — which the gate now withholds. `diff -r`
-of two independent exporter runs exits 0, so the 451 are reproducible rather than
-asserted. The policy the exporter enforces, including the list of what it refuses
-and why, is deliberately not part of this repository — its deny-list contains the
-very literals it scans for.
+The initial tree was produced from the private research repository at commit
+`06d38eb` by an allow-list exporter, which on that commit selects 452 files
+totalling 5,281,407 bytes. At export time 451 of those were verbatim copies of
+the tracked blobs and `SECURITY.md` was maintained here instead, because the
+version here is a superset of the research one. The remaining 48 tracked paths
+were not in the export: this README, and 47 files this repository published
+before the exporter existed and still carries — the reconstruction tooling under
+`tools/rebuild/`, `tools/ghidra/` and `tools/qml/`, and a handful of helpers —
+which the gate now withholds. `diff -r` of two independent exporter runs exits 0,
+so the 451 are reproducible rather than asserted. The policy the exporter
+enforces, including the list of what it refuses and why, is deliberately not part
+of this repository — its deny-list contains the very literals it scans for.
+
+Current snapshot (measured at commit `d48766a`, 500 tracked files /
+5,581,950 bytes): 490 tracked blobs are byte-identical to research@`06d38eb` and
+10 differ. The 10 exceptions are `README.md` and `SECURITY.md`, which are
+maintained here, and eight dependency/build files updated after the export by
+Dependabot: `apps/android/app/build.gradle.kts`,
+`apps/android/build.gradle.kts`,
+`apps/android/gradle/wrapper/gradle-wrapper.properties`,
+`deploy/local-cloud/Dockerfile`, `deploy/local-cloud/README.md`,
+`deploy/local-cloud/docker-compose.templates.yml`,
+`tools/rebuild/buildroot/docker/Dockerfile` and
+`tools/reimpl/requirements.txt`. The historical export counts above remain the
+provenance of the initial snapshot; they are not a count of the current tree.
